@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.TaskFin" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <style name="Theme.TaskFin" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/white</item>
         <item name="android:windowDisablePreview">true</item>
+        <item name="colorPrimary">#3525CD</item>
+        <item name="colorPrimaryVariant">#221D79</item>
+        <item name="colorOnPrimary">@color/white</item>
     </style>
 </resources>

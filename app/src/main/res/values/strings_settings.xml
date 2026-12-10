@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_coming_soon">Feature Coming Soon</string>
+    <string name="settings_privacy_policy">Kebijakan Privasi</string>
+    <string name="settings_terms">Syarat &amp; Ketentuan</string>
+    <string name="settings_contact_support">Hubungi Dukungan</string>
+    <string name="settings_save_changes">Simpan Perubahan</string>
+
+    <string name="settings_hint_old_password">Sandi lama</string>
+    <string name="settings_hint_confirm_old_password">Konfirmasi sandi lama</string>
+    <string name="settings_hint_new_password">Sandi baru</string>
+    <string name="settings_hint_confirm_new_password">Konfirmasi sandi baru</string>
+    <string name="settings_verify_old_password">Ubah Sandi</string>
+    <string name="settings_save_new_password">Simpan Sandi Baru</string>
+
+    <string name="settings_fill_old_password">Mohon isi sandi lama terlebih dahulu</string>
+    <string name="settings_old_password_correct">Sandi lama benar</string>
+    <string name="settings_old_password_wrong">Sandi lama salah atau tidak cocok</string>
+    <string name="settings_new_password_empty">Sandi baru tidak boleh kosong</string>
+    <string name="settings_new_password_mismatch">Konfirmasi sandi baru tidak cocok</string>
+    <string name="settings_password_updated">Kata sandi berhasil diperbarui!</string>
+    <string name="settings_language_changed">Bahasa diubah ke %1$s</string>
+
+    <string name="settings_cd_back">Kembali</string>
+    <string name="settings_cd_profile_photo">Foto Profil</string>
+    <string name="settings_cd_change_photo">Ganti Foto</string>
+
+    <string name="settings_brand_task" translatable="false">Task</string>
+    <string name="settings_brand_fin" translatable="false">Fin</string>
+</resources>

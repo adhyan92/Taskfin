@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#FFFFFF"
+    android:paddingStart="8dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="8dp"
+    android:paddingBottom="10dp">
+
+    <FrameLayout style="@style/NavSlot">
+        <LinearLayout android:id="@+id/navHome" style="@style/NavItem">
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_home"
+                app:tint="@color/nav_item_color" />
+            <TextView style="@style/NavLabel" android:text="Beranda" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <FrameLayout style="@style/NavSlot">
+        <LinearLayout android:id="@+id/navTask" style="@style/NavItem">
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_task"
+                app:tint="@color/nav_item_color" />
+            <TextView style="@style/NavLabel" android:text="Tugas" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <FrameLayout style="@style/NavSlot">
+        <LinearLayout android:id="@+id/navFinance" style="@style/NavItem">
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_finance"
+                app:tint="@color/nav_item_color" />
+            <TextView style="@style/NavLabel" android:text="Keuangan" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <FrameLayout style="@style/NavSlot">
+        <LinearLayout android:id="@+id/navStatistic" style="@style/NavItem">
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_statistic"
+                app:tint="@color/nav_item_color" />
+            <TextView style="@style/NavLabel" android:text="Statistik" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <FrameLayout style="@style/NavSlot">
+        <LinearLayout android:id="@+id/navProfile" style="@style/NavItem">
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_person"
+                app:tint="@color/nav_item_color" />
+            <TextView style="@style/NavLabel" android:text="Profil" />
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tf_background">#121212</color>
+    <color name="tf_surface">#1E1E2C</color>
+    <color name="tf_text">#E0E0E0</color>
+    <color name="tf_subtext">#A0A0AB</color>
+    <color name="tf_divider">#2A2A3D</color>
+    <color name="tf_card_border">#2A2A3D</color>
+</resources>

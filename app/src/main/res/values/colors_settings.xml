@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tf_primary">#3525CD</color>
+    <color name="tf_background">#F8F7FF</color>
+    <color name="tf_surface">#FFFFFF</color>
+    <color name="tf_text">#1B1B24</color>
+    <color name="tf_subtext">#777587</color>
+    <color name="tf_divider">#F3F3F6</color>
+    <color name="tf_card_border">#E5E7EB</color>
+    <color name="tf_icon_gray">#9CA3AF</color>
+    <color name="tf_green">#006C49</color>
+    <color name="tf_green_brand">#1E5631</color>
+    <color name="tf_red_logout">#B91C1C</color>
+    <color name="tf_red_delete">#C62828</color>
+    <color name="tf_avatar_border">#C7C4D8</color>
+</resources>

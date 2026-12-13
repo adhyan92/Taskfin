@@ -1,0 +1,8 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/card_accent">
+        <shape><solid android:color="#3525CD" /><corners android:radius="16dp" /></shape>
+    </item>
+    <item android:left="4dp">
+        <shape><solid android:color="#FFFFFF" /><corners android:radius="16dp" /></shape>
+    </item>
+</layer-list>

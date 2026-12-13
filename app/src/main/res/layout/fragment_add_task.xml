@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FBF8FF"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="24dp"
+        android:paddingTop="56dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="16dp">
+
+        <ImageView
+            android:id="@+id/btnBack"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_gravity="center_vertical|start"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Kembali"
+            android:padding="6dp"
+            android:src="@drawable/ic_form_back" />
+
+        <TextView
+            android:id="@+id/tvHeaderTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical|start"
+            android:layout_marginStart="44dp"
+            android:fontFamily="@font/inter"
+            android:text="Tambah Tugas"
+            android:textColor="#3525CD"
+            android:textFontWeight="700"
+            android:textSize="20sp" />
+    </FrameLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="32dp">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="140dp"
+                android:background="@drawable/bg_banner_gradient">
+                <FrameLayout
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_circle_icon_badge">
+                    <ImageView
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_edit_list" />
+                </FrameLayout>
+            </FrameLayout>
+
+            <TextView
+                style="@style/FormLabel"
+                android:layout_marginTop="24dp"
+                android:fontFamily="@font/inter"
+                android:text="JUDUL TUGAS" />
+
+            <LinearLayout style="@style/TaskBox">
+                <EditText
+                    android:id="@+id/etTaskTitle"
+                    style="@style/TaskText"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@null"
+                    android:hint="Contoh: Analisis Laporan Keuangan"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapWords"
+                    android:singleLine="true" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/FormLabel"
+                android:fontFamily="@font/inter"
+                android:text="MATA KULIAH" />
+
+            <LinearLayout android:id="@+id/btnSelectSubject" style="@style/TaskBox">
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_book"
+                    app:tint="#777587" />
+                <EditText
+                    android:id="@+id/etTaskSubject"
+                    style="@style/TaskText"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="12dp"
+                    android:background="@null"
+                    android:hint="Pilih Mata Kuliah..."
+                    android:importantForAutofill="no"
+                    android:inputType="textCapWords"
+                    android:singleLine="true" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/FormLabel"
+                android:fontFamily="@font/inter"
+                android:text="DEADLINE" />
+
+            <LinearLayout
+                android:id="@+id/btnSelectDeadline"
+                style="@style/TaskBox"
+                android:clickable="true"
+                android:focusable="true">
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_calendar"
+                    app:tint="#777587" />
+                <TextView
+                    android:id="@+id/tvDeadline"
+                    style="@style/TaskText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:hint="mm/dd/yyyy"
+                    android:textColorHint="#1B1B24" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/FormLabel"
+                android:fontFamily="@font/inter"
+                android:text="KATEGORI" />
+
+            <LinearLayout
+                android:id="@+id/btnSelectCategory"
+                style="@style/TaskBox"
+                android:clickable="true"
+                android:focusable="true">
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_category" />
+                <TextView
+                    android:id="@+id/tvCategory"
+                    style="@style/TaskText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:hint="Pilih Kategori"
+                    android:textColorHint="#1B1B24" />
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron_down"
+                    app:tint="#777587" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:background="@drawable/bg_tips_card"
+                android:paddingStart="20dp"
+                android:paddingTop="16dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="16dp">
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_info_circle" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:text="Tips Produktivitas"
+                        android:textColor="#1B1B24"
+                        android:textFontWeight="700"
+                        android:textSize="16sp" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:fontFamily="@font/inter"
+                        android:text="Selesaikan tugas yang paling sulit di pagi hari untuk menjaga momentum belajarmu."
+                        android:textColor="#464555"
+                        android:textSize="14sp"
+                        app:lineHeight="22sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <LinearLayout
+                android:id="@+id/btnSaveTask"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="36dp"
+                android:background="@drawable/bg_button_save"
+                android:clickable="true"
+                android:elevation="6dp"
+                android:focusable="true"
+                android:gravity="center">
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_save"
+                    app:tint="#FFFFFF" />
+                <TextView
+                    android:id="@+id/tvSaveLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:fontFamily="@font/inter"
+                    android:text="Simpan Tugas"
+                    android:textColor="#FFFFFF"
+                    android:textFontWeight="600"
+                    android:textSize="16sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

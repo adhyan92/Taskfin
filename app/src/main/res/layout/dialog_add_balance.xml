@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_sheet_top"
+    android:orientation="vertical"
+    android:paddingBottom="28dp">
+
+    <View
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_sheet_handle" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical|start"
+            android:fontFamily="@font/inter"
+            android:text="Tambah Saldo"
+            android:textColor="#1B1B24"
+            android:textFontWeight="700"
+            android:textSize="22sp" />
+
+        <ImageView
+            android:id="@+id/btnClose"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center_vertical|end"
+            android:background="@drawable/bg_circle_gray"
+            android:contentDescription="Tutup"
+            android:padding="9dp"
+            android:src="@drawable/ic_close" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="20dp"
+        android:layout_marginEnd="24dp"
+        android:background="@drawable/bg_amount_box"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/inter"
+            android:text="Nominal masuk"
+            android:textColor="#777587"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="bottom">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:fontFamily="@font/inter"
+                android:text="Rp"
+                android:textColor="#1B1B24"
+                android:textFontWeight="700"
+                android:textSize="22sp" />
+
+            <EditText
+                android:id="@+id/edtAmount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@null"
+                android:fontFamily="@font/inter"
+                android:hint="0"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:minWidth="60dp"
+                android:padding="0dp"
+                android:textColor="#1B1B24"
+                android:textColorHint="#C7C4D6"
+                android:textFontWeight="800"
+                android:textSize="38sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/inter"
+            android:text="Saldo saat ini: "
+            android:textColor="#464555"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/tvCurrentBalance"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/inter"
+            android:text="Rp 0"
+            android:textColor="#1B1B24"
+            android:textFontWeight="700"
+            android:textSize="15sp" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="20dp"
+        android:fontFamily="@font/inter"
+        android:text="Pilihan cepat"
+        android:textColor="#777587"
+        android:textSize="15sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="24dp">
+
+        <TextView
+            android:id="@+id/chip50rb"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_chip_unselected"
+            android:fontFamily="@font/inter"
+            android:gravity="center"
+            android:text="50 rb"
+            android:textColor="#1B1B24"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/chip100rb"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_chip_unselected"
+            android:fontFamily="@font/inter"
+            android:gravity="center"
+            android:text="100 rb"
+            android:textColor="#1B1B24"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/chip250rb"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_chip_unselected"
+            android:fontFamily="@font/inter"
+            android:gravity="center"
+            android:text="250 rb"
+            android:textColor="#1B1B24"
+            android:textSize="15sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="24dp">
+
+        <TextView
+            android:id="@+id/chip500rb"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_chip_unselected"
+            android:fontFamily="@font/inter"
+            android:gravity="center"
+            android:text="500 rb"
+            android:textColor="#1B1B24"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/chip1jt"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_chip_unselected"
+            android:fontFamily="@font/inter"
+            android:gravity="center"
+            android:text="1 jt"
+            android:textColor="#1B1B24"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/chip2jt"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_chip_unselected"
+            android:fontFamily="@font/inter"
+            android:gravity="center"
+            android:text="2 jt"
+            android:textColor="#1B1B24"
+            android:textSize="15sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/btnSaveBalance"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="24dp"
+        android:layout_marginEnd="24dp"
+        android:background="@drawable/bg_btn_disabled"
+        android:enabled="false"
+        android:fontFamily="@font/inter"
+        android:gravity="center"
+        android:text="Simpan Saldo"
+        android:textColor="#9CA3AF"
+        android:textFontWeight="700"
+        android:textSize="16sp" />
+</LinearLayout>

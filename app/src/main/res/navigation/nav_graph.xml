@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/splashFragment">
+
+    <!-- ===== Pindah biasa (tombol back kembali ke layar sebelumnya) ===== -->
+    <action android:id="@+id/action_toOnboarding2"
+        app:destination="@id/onboarding2Fragment" app:launchSingleTop="true" />
+    <action android:id="@+id/action_toLogin"
+        app:destination="@id/loginFragment" app:launchSingleTop="true" />
+    <action android:id="@+id/action_toRegister"
+        app:destination="@id/registerFragment" app:launchSingleTop="true" />
+    <action android:id="@+id/action_toInputPersonalData"
+        app:destination="@id/inputPersonalDataFragment" app:launchSingleTop="true" />
+    <action android:id="@+id/action_toTask"
+        app:destination="@id/taskFragment" app:launchSingleTop="true" />
+    <action android:id="@+id/action_toAddTask"
+        app:destination="@id/addTaskFragment" app:launchSingleTop="true" />
+    <action android:id="@+id/action_toProfile"
+        app:destination="@id/profileFragment" app:launchSingleTop="true" />
+    <action android:id="@+id/action_toEditProfile"
+        app:destination="@id/editProfileFragment" app:launchSingleTop="true" />
+    <action android:id="@+id/action_toSettings"
+        app:destination="@id/settingsFragment" app:launchSingleTop="true" />
+    <action android:id="@+id/action_toFinance"
+        app:destination="@id/financeFragment" app:launchSingleTop="true" />
+    <action android:id="@+id/action_toAddExpense"
+        app:destination="@id/addExpenseFragment" app:launchSingleTop="true" />
+
+    <!-- ===== Pindah sebagai root (riwayat dihapus, tidak bisa kembali) ===== -->
+    <action android:id="@+id/action_toOnboarding1Root"
+        app:destination="@id/onboarding1Fragment"
+        app:popUpTo="@id/nav_graph" app:popUpToInclusive="true" />
+    <action android:id="@+id/action_toDashboardRoot"
+        app:destination="@id/dashboardFragment"
+        app:popUpTo="@id/nav_graph" app:popUpToInclusive="true" />
+    <action android:id="@+id/action_toProfileRoot"
+        app:destination="@id/profileFragment"
+        app:popUpTo="@id/nav_graph" app:popUpToInclusive="true" />
+    <action android:id="@+id/action_toLoginRoot"
+        app:destination="@id/loginFragment"
+        app:popUpTo="@id/nav_graph" app:popUpToInclusive="true" />
+    <action android:id="@+id/action_toExpenseHistory"
+        app:destination="@id/expenseHistoryFragment" app:launchSingleTop="true" />
+    <action android:id="@+id/action_toStatistic"
+        app:destination="@id/statisticFragment" app:launchSingleTop="true" />
+
+    <!-- ===== Daftar layar ===== -->
+    <fragment android:id="@+id/splashFragment"
+        android:name="com.example.taskfin.ui.SplashFragment"
+        tools:layout="@layout/fragment_splashscreen" />
+
+    <fragment android:id="@+id/onboarding1Fragment"
+        android:name="com.example.taskfin.ui.Onboarding1Fragment"
+        tools:layout="@layout/fragment_onboarding1" />
+
+    <fragment android:id="@+id/onboarding2Fragment"
+        android:name="com.example.taskfin.ui.Onboarding2Fragment"
+        tools:layout="@layout/fragment_onboarding2" />
+
+    <fragment android:id="@+id/loginFragment"
+        android:name="com.example.taskfin.ui.LoginFragment"
+        tools:layout="@layout/fragment_login" />
+
+    <fragment android:id="@+id/registerFragment"
+        android:name="com.example.taskfin.ui.RegisterFragment"
+        tools:layout="@layout/fragment_register" />
+
+    <fragment android:id="@+id/inputPersonalDataFragment"
+        android:name="com.example.taskfin.ui.InputPersonalDataFragment"
+        tools:layout="@layout/fragment_input_personal_data" />
+
+    <fragment android:id="@+id/dashboardFragment"
+        android:name="com.example.taskfin.ui.DashboardFragment"
+        tools:layout="@layout/fragment_dashboard" />
+
+    <fragment android:id="@+id/taskFragment"
+        android:name="com.example.taskfin.ui.TaskFragment"
+        tools:layout="@layout/fragment_task" />
+
+    <fragment android:id="@+id/addTaskFragment"
+        android:name="com.example.taskfin.ui.AddTaskFragment"
+        tools:layout="@layout/fragment_add_task" />
+
+    <fragment android:id="@+id/profileFragment"
+        android:name="com.example.taskfin.ui.ProfileFragment"
+        tools:layout="@layout/fragment_profile" />
+
+    <fragment android:id="@+id/editProfileFragment"
+        android:name="com.example.taskfin.ui.EditProfileFragment"
+        tools:layout="@layout/fragment_edit_profile" />
+
+    <fragment android:id="@+id/settingsFragment"
+        android:name="com.example.taskfin.ui.SettingsFragment"
+        tools:layout="@layout/fragment_settings" />
+    <fragment android:id="@+id/financeFragment"
+        android:name="com.example.taskfin.ui.FinanceFragment"
+        tools:layout="@layout/fragment_finance" />
+
+    <fragment android:id="@+id/addExpenseFragment"
+        android:name="com.example.taskfin.ui.AddExpenseFragment"
+        tools:layout="@layout/fragment_add_expense" />
+    <fragment android:id="@+id/expenseHistoryFragment"
+        android:name="com.example.taskfin.ui.ExpenseHistoryFragment"
+        tools:layout="@layout/fragment_expense_history" />
+    <fragment android:id="@+id/statisticFragment"
+        android:name="com.example.taskfin.ui.StatisticFragment"
+        tools:layout="@layout/fragment_statistic" />
+</navigation>

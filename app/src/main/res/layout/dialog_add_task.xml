@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_dialog"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:text="Tambah Tugas Baru"
+        android:textColor="#3525CD"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="Isi data deadline tugas akademikmu di bawah ini."
+        android:textColor="#777587"
+        android:textSize="13sp" />
+
+    <!-- Judul Tugas -->
+    <TextView
+        style="@style/FormLabel"
+        android:layout_marginTop="16dp"
+        android:text="JUDUL TUGAS" />
+
+    <EditText
+        android:id="@+id/etTaskTitle"
+        style="@style/FormField"
+        android:hint="Contoh: Analisis Algoritma Lanjut"
+        android:inputType="textCapWords" />
+
+    <!-- Mata Kuliah / Detail -->
+    <TextView
+        style="@style/FormLabel"
+        android:text="MATA KULIAH / KATEGORI" />
+
+    <EditText
+        android:id="@+id/etTaskSubject"
+        style="@style/FormField"
+        android:hint="Contoh: Teknik Informatika • Lab 3"
+        android:inputType="textCapWords" />
+
+    <!-- Status -->
+    <TextView
+        style="@style/FormLabel"
+        android:text="STATUS TUGAS" />
+
+    <RadioGroup
+        android:id="@+id/rgStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <RadioButton
+            android:id="@+id/rbSegera"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:checked="true"
+            android:text="Segera"
+            android:textColor="#DC2626" />
+
+        <RadioButton
+            android:id="@+id/rbMendatang"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Mendatang"
+            android:textColor="#3525CD" />
+
+        <RadioButton
+            android:id="@+id/rbSelesai"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Selesai"
+            android:textColor="#059669" />
+    </RadioGroup>
+
+    <!-- Info Deadline -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/FormLabel"
+                android:layout_marginTop="0dp"
+                android:text="STATUS WAKTU" />
+
+            <EditText
+                android:id="@+id/etDeadlineTitle"
+                style="@style/FormField"
+                android:hint="Contoh: HARI INI"
+                android:inputType="textCapCharacters" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="12dp"
+            android:layout_height="1dp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/FormLabel"
+                android:layout_marginTop="0dp"
+                android:text="TANGGAL / JAM" />
+
+            <EditText
+                android:id="@+id/etDeadlineSub"
+                style="@style/FormField"
+                android:hint="Contoh: 23:59 WIB"
+                android:inputType="text" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Tombol Aksi -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:gravity="end"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancel"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Batal"
+            android:textColor="#777587" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSaveTask"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:backgroundTint="#3525CD"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:text="Simpan Tugas"
+            android:textColor="#FFFFFF"
+            app:cornerRadius="12dp" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="@color/tf_primary" android:state_checked="true" />
-    <item android:color="@color/tf_card_border" />
+    <item android:state_checked="true" android:color="#3525CD" />
+    <item android:color="#E7E0EC" />
 </selector>

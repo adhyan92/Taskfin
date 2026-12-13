@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 
     id("com.google.gms.google-services")
+    id("com.google.devtools.ksp")
 }
 
 android {
@@ -39,12 +40,18 @@ android {
         }
     }
     buildFeatures {
-        compose = true
         viewBinding = true
     }
 }
 
 dependencies {
+
+    implementation("androidx.room:room-runtime:2.7.2")
+    implementation("androidx.room:room-ktx:2.7.2")
+    ksp("androidx.room:room-compiler:2.7.2")
+
+    implementation("androidx.navigation:navigation-fragment-ktx:2.8.5")
+    implementation("androidx.navigation:navigation-ui-ktx:2.8.5")
 
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.fragment:fragment-compose:1.8.5")

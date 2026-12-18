@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import com.example.taskfin.data.local.ThemePrefs
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -33,6 +34,7 @@ import com.example.taskfin.data.local.setCardAccent
 import com.example.taskfin.data.local.status
 import com.example.taskfin.databinding.FragmentDashboardBinding
 import com.example.taskfin.databinding.ItemTaskBinding
+import com.example.taskfin.utils.ThemeUtils
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -84,9 +86,11 @@ class DashboardFragment : Fragment() {
         binding.btnDaftarTugas.setOnClickListener(openTaskList)
         binding.tvLihatSemua.setOnClickListener(openTaskList)
         listOf(
-            binding.featureSharing, binding.featureSync,
-            binding.featureIntegrasi, binding.featureAnalisis
+            binding.featureSharing, binding.featureIntegrasi, binding.featureAnalisis
         ).forEach { it.setOnClickListener { comingSoon() } }
+        binding.featureSync.setOnClickListener {
+            findNavController().navigate(R.id.action_toSync)
+        }
 
         binding.btnLaporan.setOnClickListener {
             findNavController().navigate(R.id.action_toFinance)
@@ -95,11 +99,24 @@ class DashboardFragment : Fragment() {
             findNavController().navigate(R.id.action_toFinance)
         }
 
+        binding.featureIntegrasi.setOnClickListener {
+            findNavController().navigate(R.id.action_toIntegrationApi)
+        }
+
+        binding.featureCalendar.setOnClickListener {
+            findNavController().navigate(R.id.action_toCalendar)
+        }
+
         showTaskSummary()
         showTodayTasks()
         showFinanceCard()
 
         setupBottomBar(binding.bottomBar, binding.bottomBar.navHome)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (_binding != null) ThemeUtils.apply(binding.root, ThemePrefs.isDarkMode(requireContext()))
     }
 
     /** Ringkasan di kartu Tugas Kuliah, ikut berubah saat tugas ditambah/dihapus. */
@@ -110,13 +127,14 @@ class DashboardFragment : Fragment() {
                 val urgent = active.count { it.status() == TaskStatus.SEGERA }
 
                 binding.tvTugasJudul.text =
-                    if (active.isEmpty()) "Tugas Kosong" else "${active.size} Tugas Aktif"
+                    if (active.isEmpty()) getString(R.string.task_empty)
+                    else getString(R.string.task_active_count, active.size)
                 binding.tvTugasSub.text = active.minByOrNull { it.deadline }?.title.orEmpty()
                 binding.tvTugasJumlah.text = if (active.isEmpty()) "" else active.size.toString()
                 binding.tvDeadlineBadge.text = when {
-                    active.isEmpty() -> "TIDAK ADA DEADLINE"
-                    urgent == 0 -> "BELUM MENDESAK"
-                    else -> "$urgent SEGERA"
+                    active.isEmpty() -> getString(R.string.badge_no_deadline)
+                    urgent == 0 -> getString(R.string.badge_not_urgent)
+                    else -> getString(R.string.badge_urgent_count, urgent)
                 }
             }
         }
@@ -155,15 +173,15 @@ class DashboardFragment : Fragment() {
         when (status) {
             TaskStatus.SEGERA -> {
                 accent = 0xFFBA1A1A.toInt(); badgeBg = 0xFFFFDAD6.toInt(); badgeFg = 0xFFBA1A1A.toInt()
-                badgeText = "SEGERA"; badgeIcon = R.drawable.ic_task_bolt
+                badgeText = getString(R.string.status_segera); badgeIcon = R.drawable.ic_task_bolt
             }
             TaskStatus.MENDATANG -> {
                 accent = 0xFF3525CD.toInt(); badgeBg = 0xFF5B4FE9.toInt(); badgeFg = 0xFFE2DFFF.toInt()
-                badgeText = "MENDATANG"; badgeIcon = R.drawable.ic_task_clock
+                badgeText = getString(R.string.status_mendatang); badgeIcon = R.drawable.ic_task_clock
             }
             TaskStatus.SELESAI -> {
                 accent = 0xFF1E824C.toInt(); badgeBg = 0xFF92F7C9.toInt(); badgeFg = 0xFF006C49.toInt()
-                badgeText = "SELESAI"; badgeIcon = R.drawable.ic_task_check
+                badgeText = getString(R.string.status_selesai); badgeIcon = R.drawable.ic_task_check
             }
         }
 
@@ -183,9 +201,9 @@ class DashboardFragment : Fragment() {
             item.tvTitle.setTextColor(0xFF6B7280.toInt())
         }
 
-        item.tvStatusLabel.text = if (task.done) "SUBMITTED" else "HARI INI"
+        item.tvStatusLabel.text = if (task.done) getString(R.string.label_submitted) else getString(R.string.label_hari_ini)
         item.tvStatusLabel.setTextColor(accent)
-        item.tvDate.text = if (task.done) "Hari ini" else "23:59 WIB"
+        item.tvDate.text = if (task.done) getString(R.string.label_today_date) else getString(R.string.label_today_time)
 
         item.progress.isVisible = status != TaskStatus.SELESAI
         val progress = task.progress()
@@ -204,10 +222,10 @@ class DashboardFragment : Fragment() {
         }
         item.root.setOnLongClickListener {
             AlertDialog.Builder(requireContext())
-                .setTitle("Hapus tugas?")
+                .setTitle(getString(R.string.confirm_delete_task_title))
                 .setMessage(task.title)
-                .setNegativeButton("Batal", null)
-                .setPositiveButton("Hapus") { _, _ -> taskViewModel.delete(task.id) }
+                .setNegativeButton(getString(R.string.btn_cancel), null)
+                .setPositiveButton(getString(R.string.btn_delete)) { _, _ -> taskViewModel.delete(task.id) }
                 .show()
             true
         }
@@ -215,7 +233,7 @@ class DashboardFragment : Fragment() {
     }
 
     private fun bindTodayDoneButton(item: ItemTaskBinding, task: Task, accent: Int) {
-        val name = task.category.ifBlank { "Tugas" }
+        val name = task.category.ifBlank { getString(R.string.default_task_category) }
         val fg = if (task.done) 0xFF6B7280.toInt() else accent
         val bg = when {
             task.done -> 0xFFE5E7EB.toInt()
@@ -227,7 +245,7 @@ class DashboardFragment : Fragment() {
             cornerRadius = 12f * resources.displayMetrics.density
             setColor(bg)
         }
-        item.tvDone.text = if (task.done) "Batalkan selesai" else "$name selesai"
+        item.tvDone.text = if (task.done) getString(R.string.btn_cancel_done) else getString(R.string.done_suffix, name)
         item.tvDone.setTextColor(fg)
         item.imgDone.imageTintList = ColorStateList.valueOf(fg)
         item.btnDone.setOnClickListener { taskViewModel.toggleDone(task.id) }
@@ -248,17 +266,17 @@ class DashboardFragment : Fragment() {
         val usedPercent = if (budget > 0) ((spent * 100) / budget).toInt().coerceIn(0, 100) else 0
 
         binding.tvSaldo.text = remaining.toRupiah()
-        binding.tvAnggaran.text = "$usedPercent% Terpakai"
+        binding.tvAnggaran.text = getString(R.string.budget_used_percent, usedPercent)
         binding.progressAnggaran.progress = usedPercent
     }
 
     private fun greeting(): String {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         return when {
-            hour < 11 -> "SELAMAT PAGI"
-            hour < 15 -> "SELAMAT SIANG"
-            hour < 18 -> "SELAMAT SORE"
-            else -> "SELAMAT MALAM"
+            hour < 11 -> getString(R.string.greeting_morning)
+            hour < 15 -> getString(R.string.greeting_afternoon)
+            hour < 18 -> getString(R.string.greeting_evening)
+            else -> getString(R.string.greeting_night)
         }
     }
 
@@ -291,7 +309,7 @@ class DashboardFragment : Fragment() {
     }
 
     private fun comingSoon() {
-        Toast.makeText(requireContext(), "Feature Coming Soon", Toast.LENGTH_SHORT).show()
+        Toast.makeText(requireContext(), getString(R.string.feature_coming_soon), Toast.LENGTH_SHORT).show()
     }
 
     override fun onDestroyView() {

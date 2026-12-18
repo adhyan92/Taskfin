@@ -47,25 +47,40 @@
             android:textSize="16sp"
             android:translationY="-8dp" />
 
-        <ImageView
+        <ProgressBar
+            android:id="@+id/progressSplash"
+            style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="200dp"
             android:layout_height="4dp"
             android:layout_marginTop="175dp"
-            android:importantForAccessibility="no"
-            android:scaleType="centerCrop"
-            android:src="@drawable/line" />
+            android:max="100"
+            android:maxHeight="4dp"
+            android:minHeight="4dp"
+            android:progress="0"
+            android:progressDrawable="@drawable/bg_progress_splash" />
+
+        <TextView
+            android:id="@+id/tvProgressStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:fontFamily="@font/inter"
+            android:gravity="center"
+            android:text="Memuat 0%"
+            android:textColor="#CCFFFFFF"
+            android:textSize="12sp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             android:fontFamily="@font/inter"
             android:gravity="center"
             android:includeFontPadding="false"
+            android:letterSpacing="0.1"
             android:text="ACADEMIC &amp; FINANCE SYNC"
             android:textColor="#99FFFFFF"
             android:textFontWeight="700"
-            android:textSize="12sp"
-            android:letterSpacing="0.1"
-            android:translationY="20dp" />
+            android:textSize="12sp" />
     </LinearLayout>
 </FrameLayout>

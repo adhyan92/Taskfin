@@ -42,7 +42,7 @@
                     android:id="@+id/btnSettings"
                     android:layout_width="22dp"
                     android:layout_height="22dp"
-                    android:contentDescription="Pengaturan"
+                    android:contentDescription="@string/cd_settings"
                     android:src="@drawable/ic_settings"
                     app:tint="#3525CD" />
 
@@ -56,7 +56,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:background="@drawable/bg_photo"
-                        android:contentDescription="Foto Profil"
+                        android:contentDescription="@string/cd_profile_photo"
                         android:padding="5dp"
                         android:scaleType="centerCrop"
                         android:src="@drawable/ic_form_person" />
@@ -83,7 +83,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/inter"
                     android:letterSpacing="0.1"
-                    android:text="SELAMAT SORE"
+                    android:text="@string/greeting_evening"
                     android:textColor="#464555"
                     android:textFontWeight="700"
                     android:textSize="12sp" />
@@ -93,7 +93,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:fontFamily="@font/inter"
-                    android:text="Atur harimu dengan tenang."
+                    android:text="@string/dashboard_subtitle"
                     android:textColor="#1B1B24"
                     android:textFontWeight="700"
                     android:textSize="20sp" />
@@ -143,7 +143,7 @@
                                     app:tint="#FFFFFF" />
                             </FrameLayout>
 
-                            <TextView style="@style/DashCardTitle" android:text="Tugas Kuliah" />
+                            <TextView style="@style/DashCardTitle" android:text="@string/card_task_title" />
                         </LinearLayout>
 
                         <TextView
@@ -153,7 +153,7 @@
                             android:background="@drawable/bg_badge_red"
                             android:fontFamily="@font/inter"
                             android:gravity="center"
-                            android:text="TIDAK ADA DEADLINE"
+                            android:text="@string/badge_no_deadline"
                             android:textColor="#FFFFFF"
                             android:textSize="8sp" />
                     </LinearLayout>
@@ -176,7 +176,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/inter"
-                                android:text="Tugas Kosong"
+                                android:text="@string/task_empty"
                                 android:textColor="#FFFFFF"
                                 android:textFontWeight="700"
                                 android:textSize="14sp" />
@@ -219,7 +219,7 @@
 
                             <TextView
                                 style="@style/DashButtonLabel"
-                                android:text="Tambah Tugas"
+                                android:text="@string/btn_add_task"
                                 android:textColor="#3525CD" />
                         </LinearLayout>
 
@@ -238,7 +238,7 @@
 
                             <TextView
                                 style="@style/DashButtonLabel"
-                                android:text="Daftar Tugas"
+                                android:text="@string/btn_task_list"
                                 android:textColor="#FFFFFF" />
                         </LinearLayout>
                     </LinearLayout>
@@ -289,7 +289,7 @@
                                     app:tint="#FFFFFF" />
                             </FrameLayout>
 
-                            <TextView style="@style/DashCardTitle" android:text="Keuangan" />
+                            <TextView style="@style/DashCardTitle" android:text="@string/card_finance_title" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -302,7 +302,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/inter"
-                                android:text="SISA SALDO"
+                                android:text="@string/label_remaining_balance"
                                 android:textColor="#CCFFFFFF"
                                 android:textSize="10sp" />
 
@@ -333,7 +333,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:fontFamily="@font/inter"
-                                android:text="Anggaran"
+                                android:text="@string/label_budget"
                                 android:textColor="#FFFFFF"
                                 android:textSize="14sp" />
 
@@ -378,7 +378,7 @@
 
                             <TextView
                                 style="@style/DashButtonLabel"
-                                android:text="Laporan"
+                                android:text="@string/btn_report"
                                 android:textColor="#1E6F4A" />
                         </LinearLayout>
 
@@ -397,7 +397,7 @@
 
                             <TextView
                                 style="@style/DashButtonLabel"
-                                android:text="Input Baru"
+                                android:text="@string/btn_new_input"
                                 android:textColor="#135235" />
                         </LinearLayout>
                     </LinearLayout>
@@ -423,83 +423,108 @@
                         android:layout_height="18dp"
                         android:background="@drawable/bg_accent_bar" />
 
-                    <TextView style="@style/DashSectionTitle" android:text="Eksplorasi Fitur" />
+                    <TextView style="@style/DashSectionTitle" android:text="@string/section_explore_features" />
                 </LinearLayout>
 
-                <LinearLayout
+                <HorizontalScrollView
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:overScrollMode="never"
+                    android:scrollbars="none">
 
-                    <LinearLayout android:id="@+id/featureSharing" style="@style/DashFeature">
-                        <FrameLayout
-                            android:layout_width="56dp"
-                            android:layout_height="56dp"
-                            android:background="@drawable/bg_feature">
-                            <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="Sharing"
-                                android:src="@drawable/ic_sharing"
-                                app:tint="#3525CD" />
-                        </FrameLayout>
-                        <TextView style="@style/DashFeatureLabel" android:text="Sharing" />
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content">
+
+                        <LinearLayout android:id="@+id/featureSharing" style="@style/DashFeature">
+                            <FrameLayout
+                                android:layout_width="56dp"
+                                android:layout_height="56dp"
+                                android:background="@drawable/bg_feature">
+                                <ImageView
+                                    android:layout_width="24dp"
+                                    android:layout_height="24dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@string/feature_sharing"
+                                    android:src="@drawable/ic_sharing"
+                                    app:tint="#3525CD" />
+                            </FrameLayout>
+                            <TextView style="@style/DashFeatureLabel" android:text="@string/feature_sharing" />
+                        </LinearLayout>
+
+                        <Space android:layout_width="18dp" android:layout_height="1dp" />
+
+                        <LinearLayout android:id="@+id/featureSync" style="@style/DashFeature">
+                            <FrameLayout
+                                android:layout_width="56dp"
+                                android:layout_height="56dp"
+                                android:background="@drawable/bg_feature">
+                                <ImageView
+                                    android:layout_width="24dp"
+                                    android:layout_height="24dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@string/feature_sync"
+                                    android:src="@drawable/ic_sync"
+                                    app:tint="#3525CD" />
+                            </FrameLayout>
+                            <TextView style="@style/DashFeatureLabel" android:text="@string/feature_sync" />
+                        </LinearLayout>
+
+                        <Space android:layout_width="16dp" android:layout_height="0dp" />
+
+                        <LinearLayout android:id="@+id/featureCalendar" style="@style/DashFeature">
+                            <FrameLayout
+                                android:layout_width="56dp"
+                                android:layout_height="56dp"
+                                android:background="@drawable/bg_feature">
+                                <ImageView
+                                    android:layout_width="24dp"
+                                    android:layout_height="24dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@string/feature_calendar"
+                                    android:src="@drawable/ic_calendar"
+                                    app:tint="#3525CD" />
+                            </FrameLayout>
+                            <TextView style="@style/DashFeatureLabel" android:text="@string/feature_calendar" />
+                        </LinearLayout>
+
+                        <Space android:layout_width="16dp" android:layout_height="0dp" />
+
+                        <LinearLayout android:id="@+id/featureIntegrasi" style="@style/DashFeature">
+                            <FrameLayout
+                                android:layout_width="56dp"
+                                android:layout_height="56dp"
+                                android:background="@drawable/bg_feature">
+                                <ImageView
+                                    android:layout_width="24dp"
+                                    android:layout_height="24dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@string/feature_integration"
+                                    android:src="@drawable/ic_integrasi"
+                                    app:tint="#3525CD" />
+                            </FrameLayout>
+                            <TextView style="@style/DashFeatureLabel" android:text="@string/feature_integration" />
+                        </LinearLayout>
+
+                        <Space android:layout_width="16dp" android:layout_height="0dp" />
+
+                        <LinearLayout android:id="@+id/featureAnalisis" style="@style/DashFeature">
+                            <FrameLayout
+                                android:layout_width="56dp"
+                                android:layout_height="56dp"
+                                android:background="@drawable/bg_feature">
+                                <ImageView
+                                    android:layout_width="24dp"
+                                    android:layout_height="24dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@string/feature_analysis"
+                                    android:src="@drawable/ic_analisis"
+                                    app:tint="#3525CD" />
+                            </FrameLayout>
+                            <TextView style="@style/DashFeatureLabel" android:text="@string/feature_analysis" />
+                        </LinearLayout>
                     </LinearLayout>
-
-                    <Space android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
-
-                    <LinearLayout android:id="@+id/featureSync" style="@style/DashFeature">
-                        <FrameLayout
-                            android:layout_width="56dp"
-                            android:layout_height="56dp"
-                            android:background="@drawable/bg_feature">
-                            <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="Sinkron"
-                                android:src="@drawable/ic_sync"
-                                app:tint="#3525CD" />
-                        </FrameLayout>
-                        <TextView style="@style/DashFeatureLabel" android:text="Sinkron" />
-                    </LinearLayout>
-
-                    <Space android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
-
-                    <LinearLayout android:id="@+id/featureIntegrasi" style="@style/DashFeature">
-                        <FrameLayout
-                            android:layout_width="56dp"
-                            android:layout_height="56dp"
-                            android:background="@drawable/bg_feature">
-                            <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="Integrasi"
-                                android:src="@drawable/ic_integrasi"
-                                app:tint="#3525CD" />
-                        </FrameLayout>
-                        <TextView style="@style/DashFeatureLabel" android:text="Integrasi" />
-                    </LinearLayout>
-
-                    <Space android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
-
-                    <LinearLayout android:id="@+id/featureAnalisis" style="@style/DashFeature">
-                        <FrameLayout
-                            android:layout_width="56dp"
-                            android:layout_height="56dp"
-                            android:background="@drawable/bg_feature">
-                            <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="Analisis"
-                                android:src="@drawable/ic_analisis"
-                                app:tint="#3525CD" />
-                        </FrameLayout>
-                        <TextView style="@style/DashFeatureLabel" android:text="Analisis" />
-                    </LinearLayout>
-                </LinearLayout>
+                </HorizontalScrollView>
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -518,7 +543,7 @@
                             android:layout_height="18dp"
                             android:background="@drawable/bg_accent_bar" />
 
-                        <TextView style="@style/DashSectionTitle" android:text="Daftar Tugas Hari Ini" />
+                        <TextView style="@style/DashSectionTitle" android:text="@string/section_today_tasks" />
                     </LinearLayout>
 
                     <TextView
@@ -526,7 +551,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/inter"
-                        android:text="Lihat Semua"
+                        android:text="@string/btn_see_all"
                         android:textColor="#3525CD"
                         android:textFontWeight="700"
                         android:textSize="12sp" />
@@ -548,7 +573,7 @@
                     android:fontFamily="@font/inter"
                     android:gravity="center"
                     android:padding="20dp"
-                    android:text="Tidak ada deadline tugas hari ini"
+                    android:text="@string/no_task_today"
                     android:textColor="#777587"
                     android:textSize="13sp"
                     android:visibility="gone" />

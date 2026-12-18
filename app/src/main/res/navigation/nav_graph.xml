@@ -28,6 +28,16 @@
         app:destination="@id/financeFragment" app:launchSingleTop="true" />
     <action android:id="@+id/action_toAddExpense"
         app:destination="@id/addExpenseFragment" app:launchSingleTop="true" />
+    <action android:id="@+id/action_toExpenseHistory"
+        app:destination="@id/expenseHistoryFragment" app:launchSingleTop="true" />
+    <action android:id="@+id/action_toStatistic"
+        app:destination="@id/statisticFragment" app:launchSingleTop="true" />
+    <action android:id="@+id/action_toSync"
+        app:destination="@id/syncFragment" app:launchSingleTop="true" />
+    <action android:id="@+id/action_toCalendar"
+        app:destination="@id/calendarFragment" app:launchSingleTop="true" />
+    <action android:id="@+id/action_toAddEvent"
+        app:destination="@id/addEventFragment" app:launchSingleTop="true" />
 
     <!-- ===== Pindah sebagai root (riwayat dihapus, tidak bisa kembali) ===== -->
     <action android:id="@+id/action_toOnboarding1Root"
@@ -42,63 +52,52 @@
     <action android:id="@+id/action_toLoginRoot"
         app:destination="@id/loginFragment"
         app:popUpTo="@id/nav_graph" app:popUpToInclusive="true" />
-    <action android:id="@+id/action_toExpenseHistory"
-        app:destination="@id/expenseHistoryFragment" app:launchSingleTop="true" />
-    <action android:id="@+id/action_toStatistic"
-        app:destination="@id/statisticFragment" app:launchSingleTop="true" />
+
+    <action android:id="@+id/action_toIntegrationApi"
+        app:destination="@id/integrationApiFragment" app:launchSingleTop="true" />
+    <action android:id="@+id/action_toAddIntegration"
+        app:destination="@id/addIntegrationFragment" app:launchSingleTop="true" />
 
     <!-- ===== Daftar layar ===== -->
     <fragment android:id="@+id/splashFragment"
         android:name="com.example.taskfin.ui.SplashFragment"
         tools:layout="@layout/fragment_splashscreen" />
-
     <fragment android:id="@+id/onboarding1Fragment"
         android:name="com.example.taskfin.ui.Onboarding1Fragment"
         tools:layout="@layout/fragment_onboarding1" />
-
     <fragment android:id="@+id/onboarding2Fragment"
         android:name="com.example.taskfin.ui.Onboarding2Fragment"
         tools:layout="@layout/fragment_onboarding2" />
-
     <fragment android:id="@+id/loginFragment"
         android:name="com.example.taskfin.ui.LoginFragment"
         tools:layout="@layout/fragment_login" />
-
     <fragment android:id="@+id/registerFragment"
         android:name="com.example.taskfin.ui.RegisterFragment"
         tools:layout="@layout/fragment_register" />
-
     <fragment android:id="@+id/inputPersonalDataFragment"
         android:name="com.example.taskfin.ui.InputPersonalDataFragment"
         tools:layout="@layout/fragment_input_personal_data" />
-
     <fragment android:id="@+id/dashboardFragment"
         android:name="com.example.taskfin.ui.DashboardFragment"
         tools:layout="@layout/fragment_dashboard" />
-
     <fragment android:id="@+id/taskFragment"
         android:name="com.example.taskfin.ui.TaskFragment"
         tools:layout="@layout/fragment_task" />
-
     <fragment android:id="@+id/addTaskFragment"
         android:name="com.example.taskfin.ui.AddTaskFragment"
         tools:layout="@layout/fragment_add_task" />
-
     <fragment android:id="@+id/profileFragment"
         android:name="com.example.taskfin.ui.ProfileFragment"
         tools:layout="@layout/fragment_profile" />
-
     <fragment android:id="@+id/editProfileFragment"
         android:name="com.example.taskfin.ui.EditProfileFragment"
         tools:layout="@layout/fragment_edit_profile" />
-
     <fragment android:id="@+id/settingsFragment"
         android:name="com.example.taskfin.ui.SettingsFragment"
         tools:layout="@layout/fragment_settings" />
     <fragment android:id="@+id/financeFragment"
         android:name="com.example.taskfin.ui.FinanceFragment"
         tools:layout="@layout/fragment_finance" />
-
     <fragment android:id="@+id/addExpenseFragment"
         android:name="com.example.taskfin.ui.AddExpenseFragment"
         tools:layout="@layout/fragment_add_expense" />
@@ -108,4 +107,19 @@
     <fragment android:id="@+id/statisticFragment"
         android:name="com.example.taskfin.ui.StatisticFragment"
         tools:layout="@layout/fragment_statistic" />
+    <fragment android:id="@+id/syncFragment"
+        android:name="com.example.taskfin.ui.SyncFragment"
+        tools:layout="@layout/fragment_sync" />
+    <fragment android:id="@+id/calendarFragment"
+        android:name="com.example.taskfin.ui.CalendarFragment"
+        tools:layout="@layout/fragment_calendar" />
+    <fragment android:id="@+id/addEventFragment"
+        android:name="com.example.taskfin.ui.AddEventFragment"
+        tools:layout="@layout/fragment_add_event" />
+    <fragment android:id="@+id/integrationApiFragment"
+        android:name="com.example.taskfin.ui.IntegrationApiFragment"
+        tools:layout="@layout/fragment_integration_api" />
+    <fragment android:id="@+id/addIntegrationFragment"
+        android:name="com.example.taskfin.ui.AddIntegrationFragment"
+        tools:layout="@layout/fragment_add_integration" />
 </navigation>

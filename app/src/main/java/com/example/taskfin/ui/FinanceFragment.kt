@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.Space
 import androidx.core.view.ViewCompat
+import com.example.taskfin.data.local.ThemePrefs
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
@@ -31,6 +32,10 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import android.widget.TextView
+import com.example.taskfin.databinding.DialogAllCategoriesBinding
+import com.example.taskfin.databinding.ItemFinCategoryDetailBinding
+import com.example.taskfin.utils.ThemeUtils
 
 class FinanceFragment : Fragment() {
 
@@ -73,6 +78,11 @@ class FinanceFragment : Fragment() {
         setupBottomBar(binding.bottomBar, binding.bottomBar.navFinance)
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (_binding != null) ThemeUtils.apply(binding.root, ThemePrefs.isDarkMode(requireContext()))
+    }
+
     private fun render(all: List<Expense>, budget: Long) {
         val month = all.thisMonth()
         val spent = month.sumOf { it.amount }
@@ -98,7 +108,7 @@ class FinanceFragment : Fragment() {
         binding.llCategories.isVisible = month.isNotEmpty()
         binding.llCategories.removeAllViews()
 
-        totals.take(4).chunked(2).forEach { pair ->
+        totals.take(2).chunked(2).forEach { pair ->
             val row = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.HORIZONTAL
                 layoutParams = LinearLayout.LayoutParams(
@@ -235,13 +245,58 @@ class FinanceFragment : Fragment() {
             .groupBy { it.category }
             .map { (name, list) -> name to list.sumOf { it.amount } }
             .sortedByDescending { it.second }
+        val totalSpent = totals.sumOf { it.second }
 
-        val message = if (totals.isEmpty()) {
-            "Belum ada pengeluaran bulan ini."
+        val sheet = DialogAllCategoriesBinding.inflate(layoutInflater)
+        val dialog = bottomSheetDialog(sheet.root)
+
+        sheet.tvSubtitle.text = "${totals.size} kategori aktif • " +
+                SimpleDateFormat("MMMM yyyy", Locale("id", "ID")).format(Date())
+        sheet.btnClose.setOnClickListener { dialog.dismiss() }
+
+        sheet.llAllCategories.removeAllViews()
+        if (totals.isEmpty()) {
+            val empty = TextView(requireContext()).apply {
+                text = "Belum ada pengeluaran bulan ini."
+                setTextColor(0xFF777587.toInt())
+                gravity = Gravity.CENTER
+                setPadding(0, dp(24), 0, dp(24))
+            }
+            sheet.llAllCategories.addView(empty)
         } else {
-            totals.joinToString("\n") { (name, amount) -> "$name: ${amount.toRupiah()}" }
+            totals.chunked(2).forEach { pair ->
+                val row = LinearLayout(requireContext()).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = dp(16) }
+                }
+                pair.forEachIndexed { index, (name, amount) ->
+                    val card = createCategoryDetailCard(name, amount, row)
+                    card.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                        .apply { if (index == 0) marginEnd = dp(8) else marginStart = dp(8) }
+                    row.addView(card)
+                }
+                if (pair.size == 1) {
+                    row.addView(Space(requireContext()), LinearLayout.LayoutParams(0, 0, 1f))
+                }
+                sheet.llAllCategories.addView(row)
+            }
         }
-        showInfoDialog("Semua Kategori", message)
+        dialog.show()
+    }
+
+    private fun createCategoryDetailCard(name: String, amount: Long, parent: ViewGroup): View {
+        val item = ItemFinCategoryDetailBinding.inflate(layoutInflater, parent, false)
+        val category = categoryOf(name)
+
+        item.root.setCardAccent(category.color)
+        ViewCompat.setBackgroundTintList(item.tile, ColorStateList.valueOf(category.tint))
+        item.imgIcon.setImageResource(category.icon)
+        item.imgIcon.imageTintList = ColorStateList.valueOf(category.color)
+        item.tvName.text = name
+        item.tvAmount.text = amount.toRupiah()
+        return item.root
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()

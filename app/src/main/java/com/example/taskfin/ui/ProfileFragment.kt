@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
+import com.example.taskfin.data.local.ThemePrefs
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.ViewCompat
@@ -22,6 +23,7 @@ import coil.load
 import com.example.taskfin.ProfileViewModel
 import com.example.taskfin.R
 import com.example.taskfin.databinding.FragmentProfileBinding
+import com.example.taskfin.utils.ThemeUtils
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
@@ -73,6 +75,11 @@ class ProfileFragment : Fragment() {
         binding.tvSemester.setOnClickListener { showSemesterMenu() }
         binding.btnSimpan.setOnClickListener { save() }
         setupBottomBar(binding.bottomBar, binding.bottomBar.navProfile)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (_binding != null) ThemeUtils.apply(binding.root, ThemePrefs.isDarkMode(requireContext()))
     }
 
     private fun showSavedData() {

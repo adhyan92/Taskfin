@@ -12,7 +12,6 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
@@ -29,6 +28,7 @@ import coil.load
 import com.example.taskfin.ProfileViewModel
 import com.example.taskfin.R
 import com.example.taskfin.data.local.ThemePrefs
+import com.example.taskfin.databinding.DialogChangePasswordBinding
 import com.example.taskfin.databinding.DialogLanguageBinding
 import com.example.taskfin.databinding.FragmentSettingsBinding
 import com.example.taskfin.databinding.ItemLanguageBinding
@@ -41,13 +41,9 @@ class SettingsFragment : Fragment() {
 
     private val viewModel: ProfileViewModel by activityViewModels()
     private val taskViewModel: TaskViewModel by activityViewModels()
-
     private val expenseViewModel: ExpenseViewModel by activityViewModels()
 
     private var isDarkMode = false
-    private var isChangingPassword = false
-    private var isOldPasswordVerified = false
-    private lateinit var backToNormal: OnBackPressedCallback
 
     private val languages = linkedMapOf(
         "Indonesia" to "id",
@@ -73,14 +69,7 @@ class SettingsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Pulihkan pilihan dark mode (tetap ada setelah ganti bahasa / app dibuka ulang)
         isDarkMode = ThemePrefs.isDarkMode(requireContext())
-
-        // Pulihkan state form ganti sandi setelah layar diputar
-        savedInstanceState?.let {
-            isChangingPassword = it.getBoolean(KEY_CHANGING_PASSWORD)
-            isOldPasswordVerified = it.getBoolean(KEY_OLD_VERIFIED)
-        }
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
             val types = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
@@ -91,30 +80,18 @@ class SettingsFragment : Fragment() {
         binding.imgAvatar.clipToOutline = true
         observeProfile()
 
-        // tombol back sistem: dari mode ubah sandi kembali ke pengaturan
-        backToNormal = object : OnBackPressedCallback(false) {
-            override fun handleOnBackPressed() = resetPasswordForm()
-        }
-        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backToNormal)
-
         binding.tvBahasa.text = currentLanguage()
         binding.switchDark.isChecked = isDarkMode
 
-        binding.btnKembali.setOnClickListener {
-            if (isChangingPassword) resetPasswordForm() else findNavController().popBackStack()
-        }
+        binding.btnKembali.setOnClickListener { findNavController().popBackStack() }
         binding.btnFoto.setOnClickListener { imagePicker.launch("image/*") }
         binding.rowEditProfile.setOnClickListener {
             val nav = findNavController()
-            // kalau Settings dibuka dari Profil, cukup kembali ke Profil
             if (!nav.popBackStack(R.id.profileFragment, false)) {
                 nav.navigate(R.id.action_toProfile)
             }
         }
-        binding.rowChangePassword.setOnClickListener {
-            isChangingPassword = true
-            render()
-        }
+        binding.rowChangePassword.setOnClickListener { showChangePasswordDialog() }
         binding.rowDark.setOnClickListener { binding.switchDark.toggle() }
         binding.switchDark.setOnCheckedChangeListener { _, checked ->
             isDarkMode = checked
@@ -122,8 +99,6 @@ class SettingsFragment : Fragment() {
             applyTheme()
         }
         binding.rowLanguage.setOnClickListener { showLanguageDialog() }
-        binding.btnVerify.setOnClickListener { verifyOldPassword() }
-        binding.btnSimpanSandi.setOnClickListener { saveNewPassword() }
 
         binding.rowLogout.setOnClickListener { confirmLogout() }
         binding.rowDelete.setOnClickListener { confirmDelete() }
@@ -135,7 +110,6 @@ class SettingsFragment : Fragment() {
             binding.rowSupport, binding.btnSimpan
         ).forEach { it.setOnClickListener { comingSoon() } }
 
-        render()
         applyTheme()
         setupBottomBar(binding.bottomBar, null)
     }
@@ -159,16 +133,6 @@ class SettingsFragment : Fragment() {
                 )
             }
         }
-    }
-
-    private fun render() {
-        binding.layoutNormal.isVisible = !isChangingPassword
-        binding.cardPassword.isVisible = isChangingPassword
-        binding.layoutNewPassword.isVisible = isOldPasswordVerified
-        binding.tvTitle.setText(
-            if (isChangingPassword) R.string.change_password else R.string.settings_title
-        )
-        backToNormal.isEnabled = isChangingPassword
     }
 
     // ---------- keluar & hapus akun ----------
@@ -197,44 +161,66 @@ class SettingsFragment : Fragment() {
         }
     }
 
-    // ---------- ubah sandi ----------
+    // ---------- ubah sandi (popup) ----------
 
-    private fun verifyOldPassword() {
-        val old = binding.edtOld.text.toString()
-        val confirm = binding.edtOldConfirm.text.toString()
-        when {
-            old.isBlank() || confirm.isBlank() ->
-                toast("Mohon isi sandi lama terlebih dahulu")
-            old == confirm && viewModel.verifyPassword(old) -> {
-                isOldPasswordVerified = true
-                toast("Sandi lama benar")
-                render()
-            }
-            else -> toast("Sandi lama salah atau tidak cocok")
+    private fun showChangePasswordDialog() {
+        val dialog = Dialog(requireContext())
+        val content = DialogChangePasswordBinding.inflate(layoutInflater)
+
+        if (isDarkMode) {
+            ViewCompat.setBackgroundTintList(
+                content.root, ColorStateList.valueOf(0xFF1E1E2C.toInt())
+            )
+            recolor(content.root, lightToDark)
         }
-    }
 
-    private fun saveNewPassword() {
-        val new = binding.edtNew.text.toString()
-        val confirm = binding.edtNewConfirm.text.toString()
-        when {
-            new.isBlank() || confirm.isBlank() -> toast("Sandi baru tidak boleh kosong")
-            new.length < 6 -> toast("Kata sandi minimal 6 karakter")
-            new == confirm -> {
-                viewModel.updatePassword(new)
-                toast("Kata sandi berhasil diperbarui!")
-                resetPasswordForm()
+        content.stepOldPassword.isVisible = true
+        content.layoutNewPassword.isVisible = false
+        content.tvDialogSubtitle.text = "Masukkan sandi lama untuk melanjutkan"
+
+        content.btnCloseDialog.setOnClickListener { dialog.dismiss() }
+        content.btnCancelDialog.setOnClickListener { dialog.dismiss() }
+
+        content.btnVerify.setOnClickListener {
+            val old = content.edtOld.text.toString()
+            val confirm = content.edtOldConfirm.text.toString()
+            when {
+                old.isBlank() || confirm.isBlank() ->
+                    toast("Mohon isi sandi lama terlebih dahulu")
+                old == confirm && viewModel.verifyPassword(old) -> {
+                    toast("Sandi lama benar")
+                    content.stepOldPassword.isVisible = false
+                    content.layoutNewPassword.isVisible = true
+                    content.tvDialogSubtitle.text = "Masukkan sandi baru kamu"
+                }
+                else -> toast("Sandi lama salah atau tidak cocok")
             }
-            else -> toast("Konfirmasi sandi baru tidak cocok")
         }
-    }
 
-    private fun resetPasswordForm() {
-        isChangingPassword = false
-        isOldPasswordVerified = false
-        listOf(binding.edtOld, binding.edtOldConfirm, binding.edtNew, binding.edtNewConfirm)
-            .forEach { it.text.clear() }
-        render()
+        content.btnSimpanSandi.setOnClickListener {
+            val new = content.edtNew.text.toString()
+            val confirm = content.edtNewConfirm.text.toString()
+            when {
+                new.isBlank() || confirm.isBlank() -> toast("Sandi baru tidak boleh kosong")
+                new.length < 6 -> toast("Kata sandi minimal 6 karakter")
+                new == confirm -> {
+                    viewModel.updatePassword(new)
+                    toast("Kata sandi berhasil diperbarui!")
+                    dialog.dismiss()
+                }
+                else -> toast("Konfirmasi sandi baru tidak cocok")
+            }
+        }
+
+        dialog.setContentView(content.root)
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout(
+                (resources.displayMetrics.widthPixels * 0.88).toInt(),
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+        dialog.show()
     }
 
     // ---------- bahasa ----------
@@ -282,7 +268,6 @@ class SettingsFragment : Fragment() {
                 dialog.dismiss()
                 binding.tvBahasa.text = name
                 toast("Bahasa diubah ke $name")
-                // activity dibuat ulang otomatis, layar tetap di Pengaturan
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(code))
             }
         }
@@ -295,7 +280,7 @@ class SettingsFragment : Fragment() {
         }
     }
 
-    // ---------- mode gelap (hanya untuk layar ini, seperti versi Compose) ----------
+    // ---------- mode gelap ----------
 
     private val lightToDark = mapOf(
         0xFF1B1B24.toInt() to 0xFFE0E0E0.toInt(),
@@ -312,7 +297,7 @@ class SettingsFragment : Fragment() {
 
         val surface = if (dark) ColorStateList.valueOf(0xFF1E1E2C.toInt()) else null
         listOf(
-            binding.cardAccount, binding.cardPreference, binding.cardPassword,
+            binding.cardAccount, binding.cardPreference,
             binding.cardSecurity, binding.cardAbout
         ).forEach { ViewCompat.setBackgroundTintList(it, surface) }
 
@@ -335,19 +320,8 @@ class SettingsFragment : Fragment() {
         context?.let { Toast.makeText(it, message, Toast.LENGTH_SHORT).show() }
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putBoolean(KEY_CHANGING_PASSWORD, isChangingPassword)
-        outState.putBoolean(KEY_OLD_VERIFIED, isOldPasswordVerified)
-    }
-
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-    }
-
-    companion object {
-        private const val KEY_CHANGING_PASSWORD = "changing_password"
-        private const val KEY_OLD_VERIFIED = "old_password_verified"
     }
 }

@@ -8,6 +8,7 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import com.example.taskfin.data.local.ThemePrefs
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
@@ -31,6 +32,7 @@ import com.example.taskfin.data.local.setCardAccent
 import com.example.taskfin.data.local.status
 import com.example.taskfin.databinding.FragmentTaskBinding
 import com.example.taskfin.databinding.ItemTaskBinding
+import com.example.taskfin.utils.ThemeUtils
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -79,6 +81,11 @@ class TaskFragment : Fragment() {
         }
 
         setupBottomBar(binding.bottomBar, binding.bottomBar.navTask)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (_binding != null) ThemeUtils.apply(binding.root, ThemePrefs.isDarkMode(requireContext()))
     }
 
     private fun setFilter(new: Filter) {

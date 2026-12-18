@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import com.example.taskfin.data.local.ThemePrefs
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -19,6 +20,7 @@ import androidx.navigation.fragment.findNavController
 import com.example.taskfin.R
 import com.example.taskfin.data.local.setCardAccent
 import com.example.taskfin.databinding.FragmentStatisticBinding
+import com.example.taskfin.utils.ThemeUtils
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -65,6 +67,11 @@ class StatisticFragment : Fragment() {
         }
 
         setupBottomBar(binding.bottomBar, binding.bottomBar.navStatistic)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (_binding != null) ThemeUtils.apply(binding.root, ThemePrefs.isDarkMode(requireContext()))
     }
 
     private fun render(d: StatisticData) {

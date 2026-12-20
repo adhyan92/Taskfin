@@ -1,6 +1,5 @@
 package com.example.taskfin.ui
 
-import android.app.AlertDialog
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -12,58 +11,38 @@ import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.taskfin.R
-import com.example.taskfin.data.local.AppDatabase
 import com.example.taskfin.data.local.EventEntity
-import com.example.taskfin.data.local.Task
 import com.example.taskfin.data.local.ThemePrefs
 import com.example.taskfin.data.local.categoryColorFor
 import com.example.taskfin.data.local.startTimestamp
 import com.example.taskfin.databinding.FragmentCalendarBinding
-import com.example.taskfin.databinding.ItemCalendarEventBinding
 import com.example.taskfin.utils.ThemeUtils
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
-
-sealed class AgendaItem(
-    val date: Long,
-    val startTimestamp: Long,
-    val title: String,
-    val subtitle: String,
-    val color: Int
-) {
-    class FromTask(val task: Task) : AgendaItem(
-        date = task.deadline,
-        startTimestamp = task.deadline,
-        title = task.title,
-        subtitle = task.subject,
-        color = Color.parseColor("#7C3AED")
-    )
-
-    class FromEvent(val event: EventEntity) : AgendaItem(
-        date = event.date,
-        startTimestamp = event.startTimestamp(),
-        title = event.title,
-        subtitle = event.location.ifBlank { event.category },
-        color = categoryColorFor(event.category)
-    )
-}
 
 class CalendarFragment : Fragment() {
 
     private var _binding: FragmentCalendarBinding? = null
     private val binding get() = _binding!!
 
+    private val eventViewModel: EventViewModel by activityViewModels()
+
     private val calendar = Calendar.getInstance()
     private var selectedDay: Long? = null
-    private var agendaItems: List<AgendaItem> = emptyList()
+    private var events: List<EventEntity> = emptyList()
+
+    private lateinit var adapter: EventAdapter
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -71,8 +50,6 @@ class CalendarFragment : Fragment() {
         _binding = FragmentCalendarBinding.inflate(inflater, container, false)
         return binding.root
     }
-
-
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -94,6 +71,7 @@ class CalendarFragment : Fragment() {
         }
         binding.btnFilter.setOnClickListener { showFilterDialog() }
 
+        setupRecyclerView()
         renderWeekdayHeader()
         renderMonth()
         observeData()
@@ -106,23 +84,42 @@ class CalendarFragment : Fragment() {
         }
     }
 
-    private fun observeData() {
-        val db = AppDatabase.get(requireContext())
-        viewLifecycleOwner.lifecycleScope.launch {
-            combine(db.taskDao().observeAll(), db.eventDao().observeAll()) { tasks, events ->
-                buildAgenda(tasks, events)
-            }.collect { items ->
-                agendaItems = items
-                renderMonth()
-                renderUpcoming(items)
+    private fun setupRecyclerView() {
+        adapter = EventAdapter { event ->
+            findNavController().navigate(
+                R.id.action_toAddEvent,
+                Bundle().apply { putLong("eventId", event.id) }
+            )
+        }
+        binding.rvUpcomingEvents.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvUpcomingEvents.adapter = adapter
+        binding.rvUpcomingEvents.isNestedScrollingEnabled = false
+
+        val swipeCallback = object : SwipeToDeleteCallback(requireContext()) {
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
+                val position = viewHolder.bindingAdapterPosition
+                if (position == RecyclerView.NO_POSITION) return
+                val event = adapter.eventAt(position)
+                AlertDialog.Builder(requireContext())
+                    .setTitle("Hapus event?")
+                    .setMessage(event.title)
+                    .setNegativeButton("Batal") { _, _ -> adapter.notifyItemChanged(position) }
+                    .setOnCancelListener { adapter.notifyItemChanged(position) }
+                    .setPositiveButton("Hapus") { _, _ -> eventViewModel.delete(event.id) }
+                    .show()
             }
         }
+        ItemTouchHelper(swipeCallback).attachToRecyclerView(binding.rvUpcomingEvents)
     }
 
-    private fun buildAgenda(tasks: List<Task>, events: List<EventEntity>): List<AgendaItem> {
-        val fromTasks = tasks.filter { !it.done }.map { AgendaItem.FromTask(it) }
-        val fromEvents = events.map { AgendaItem.FromEvent(it) }
-        return (fromTasks + fromEvents).sortedBy { it.startTimestamp }
+    private fun observeData() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            eventViewModel.events.collect { list ->
+                events = list.sortedBy { it.startTimestamp() }
+                renderMonth()
+                renderUpcoming(events)
+            }
+        }
     }
 
     private fun startOfDay(time: Long): Long = Calendar.getInstance().apply {
@@ -169,7 +166,8 @@ class CalendarFragment : Fragment() {
             val cellDay = startOfDay(cursor.timeInMillis)
             val isCurrentMonth = cursor.get(Calendar.MONTH) == calendar.get(Calendar.MONTH)
             val dayNumber = cursor.get(Calendar.DAY_OF_MONTH)
-            val cellColor = agendaItems.firstOrNull { startOfDay(it.date) == cellDay }?.color
+            val cellColor = events.firstOrNull { startOfDay(it.date) == cellDay }
+                ?.let { categoryColorFor(it.category) }
 
             val cell = FrameLayout(requireContext()).apply {
                 layoutParams = GridLayout.LayoutParams().apply {
@@ -202,7 +200,7 @@ class CalendarFragment : Fragment() {
             cell.setOnClickListener {
                 selectedDay = if (selectedDay == cellDay) null else cellDay
                 renderMonth()
-                renderUpcoming(agendaItems)
+                renderUpcoming(events)
             }
             binding.gridDays.addView(cell)
             cursor.add(Calendar.DAY_OF_MONTH, 1)
@@ -212,43 +210,17 @@ class CalendarFragment : Fragment() {
     private fun withAlpha(color: Int, alpha: Int): Int =
         Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
 
-    private fun renderUpcoming(items: List<AgendaItem>) {
+    private fun renderUpcoming(items: List<EventEntity>) {
         val now = System.currentTimeMillis()
-        val filtered = items.filter { item ->
-            val matchesDay = selectedDay == null || startOfDay(item.date) == selectedDay
-            val isUpcoming = selectedDay != null || item.startTimestamp >= now - 60_000
+        val filtered = items.filter { event ->
+            val matchesDay = selectedDay == null || startOfDay(event.date) == selectedDay
+            val isUpcoming = selectedDay != null || event.startTimestamp() >= now - 60_000
             matchesDay && isUpcoming
         }
 
-        binding.llUpcomingEvents.removeAllViews()
         binding.tvEmptyEvents.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
         binding.tvEventCount.text = "${filtered.size} Acara"
-
-        val timeFormat = SimpleDateFormat("HH:mm", Locale("id", "ID"))
-        filtered.forEach { item ->
-            val itemBinding = ItemCalendarEventBinding.inflate(layoutInflater, binding.llUpcomingEvents, false)
-            itemBinding.tvEventTitle.text = item.title
-            itemBinding.tvEventSubtitle.text = item.subtitle
-            itemBinding.accentBar.setBackgroundColor(item.color)
-            when (item) {
-                is AgendaItem.FromTask -> {
-                    itemBinding.tvStartTime.text = "Tugas"
-                    itemBinding.tvEndTime.text = timeFormat.format(Date(item.task.deadline))
-                    itemBinding.root.setOnClickListener { findNavController().navigate(R.id.action_toTask) }
-                }
-                is AgendaItem.FromEvent -> {
-                    itemBinding.tvStartTime.text = item.event.startTime
-                    itemBinding.tvEndTime.text = item.event.endTime
-                    itemBinding.root.setOnClickListener {
-                        findNavController().navigate(
-                            R.id.action_toAddEvent,
-                            Bundle().apply { putLong("eventId", item.event.id) }
-                        )
-                    }
-                }
-            }
-            binding.llUpcomingEvents.addView(itemBinding.root)
-        }
+        adapter.submitList(filtered)
     }
 
     private fun showFilterDialog() {
@@ -258,8 +230,8 @@ class CalendarFragment : Fragment() {
             .setItems(categories) { _, index ->
                 val chosen = categories[index]
                 renderUpcoming(
-                    if (chosen == "Semua") agendaItems
-                    else agendaItems.filter { (it as? AgendaItem.FromEvent)?.event?.category == chosen }
+                    if (chosen == "Semua") events
+                    else events.filter { it.category == chosen }
                 )
             }
             .show()

@@ -223,12 +223,13 @@
                     tools:text="3 Acara" />
             </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/llUpcomingEvents"
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvUpcomingEvents"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp" />
+                android:padding="20dp"
+                android:clipToPadding="false"
+                android:overScrollMode="never" />
 
             <TextView
                 android:id="@+id/tvEmptyEvents"

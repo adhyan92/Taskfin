@@ -24,6 +24,9 @@ import com.example.taskfin.databinding.FragmentInputPersonalDataBinding
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class InputPersonalDataFragment : Fragment() {
 
@@ -175,8 +178,6 @@ class InputPersonalDataFragment : Fragment() {
     }
 
     private fun save() {
-        imageUri?.let { viewModel.updateProfileImage(requireContext(), it) }
-
         val univ: String
         val jur: String
         val sem: String
@@ -197,21 +198,40 @@ class InputPersonalDataFragment : Fragment() {
             jobPosition = ""
         }
 
-        viewModel.updateProfileData(
-            name = binding.edtNama.text.toString(),
-            univ = univ,
-            bDate = binding.edtTanggalLahir.text.toString(),
-            gen = gender,
-            addr = binding.edtAlamat.text.toString(),
-            phone = binding.edtTelepon.text.toString(),
-            sem = sem,
-            jur = jur,
-            userStatus = status,
-            company = company,
-            jobPosition = jobPosition
-        )
-        // layar berikutnya adalah Profil, tidak bisa kembali ke form ini
-        findNavController().navigate(R.id.action_toDashboardRoot)
+        binding.btnSimpan.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            imageUri?.let { uri ->
+                val photoError = viewModel.updateProfileImage(requireContext(), uri)
+                if (_binding == null) return@launch
+                if (photoError != null) {
+                    binding.btnSimpan.isEnabled = true
+                    Toast.makeText(requireContext(), photoError, Toast.LENGTH_SHORT).show()
+                    return@launch
+                }
+            }
+
+            val error = viewModel.updateProfileData(
+                name = binding.edtNama.text.toString(),
+                univ = univ,
+                bDate = binding.edtTanggalLahir.text.toString(),
+                gen = gender,
+                addr = binding.edtAlamat.text.toString(),
+                phone = binding.edtTelepon.text.toString(),
+                sem = sem,
+                jur = jur,
+                userStatus = status,
+                company = company,
+                jobPosition = jobPosition
+            )
+            if (_binding == null) return@launch
+            if (error == null) {
+                // layar berikutnya adalah Profil, tidak bisa kembali ke form ini
+                findNavController().navigate(R.id.action_toDashboardRoot)
+            } else {
+                binding.btnSimpan.isEnabled = true
+                Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     override fun onDestroyView() {

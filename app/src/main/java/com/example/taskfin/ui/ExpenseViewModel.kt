@@ -3,68 +3,104 @@ package com.example.taskfin.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.taskfin.data.local.AppDatabase
 import com.example.taskfin.data.local.BalanceEntry
 import com.example.taskfin.data.local.Expense
+import com.example.taskfin.data.local.Session
+import com.example.taskfin.data.remote.BalanceDto
+import com.example.taskfin.data.remote.ExpenseDto
+import com.example.taskfin.data.remote.IdRequest
+import com.example.taskfin.data.remote.RetrofitClient
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class ExpenseViewModel(app: Application) : AndroidViewModel(app) {
 
-    private val dao = AppDatabase.get(app).expenseDao()
-    private val balanceDao = AppDatabase.get(app).balanceDao()
+    private val api = RetrofitClient.api
+    private val session = Session(app)
 
-    val expenses: StateFlow<List<Expense>> =
-        dao.observeAll().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    private val _expenses = MutableStateFlow<List<Expense>>(emptyList())
+    val expenses: StateFlow<List<Expense>> = _expenses.asStateFlow()
 
-    /** Riwayat setiap penambahan saldo, dipakai juga di Riwayat Transaksi. */
-    val balanceEntries: StateFlow<List<BalanceEntry>> =
-        balanceDao.observeAll().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    private val _balanceEntries = MutableStateFlow<List<BalanceEntry>>(emptyList())
+    val balanceEntries: StateFlow<List<BalanceEntry>> = _balanceEntries.asStateFlow()
 
-    /** Saldo saat ini = jumlah seluruh catatan Tambah Saldo. */
-    val budget: StateFlow<Long> = balanceEntries
+    val budget: StateFlow<Long> = _balanceEntries
         .map { list -> list.sumOf { it.amount } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, 0L)
 
-    suspend fun getExpense(id: Long): Expense? = dao.getById(id)
+    init { refresh() }
+
+    private fun ExpenseDto.toExpense() = Expense(id = id, amount = amount, category = category, note = note, date = date)
+    private fun Expense.toDto() = ExpenseDto(id = id, userId = session.userId, amount = amount, category = category, note = note, date = date)
+    private fun BalanceDto.toEntry() = BalanceEntry(id = id, amount = amount, date = date)
+
+    fun refresh() {
+        if (!session.isLoggedIn) return
+        viewModelScope.launch {
+            runCatching { api.getExpenses(session.userId) }
+                .onSuccess { res -> if (res.success) _expenses.value = res.expenses.orEmpty().map { it.toExpense() } }
+            runCatching { api.getBalance(session.userId) }
+                .onSuccess { res -> if (res.success) _balanceEntries.value = res.balances.orEmpty().map { it.toEntry() } }
+        }
+    }
+
+    suspend fun getExpense(id: Long): Expense? = _expenses.value.find { it.id == id }
 
     fun add(amount: Long, category: String, note: String, date: Long) {
         viewModelScope.launch {
-            dao.insert(Expense(amount = amount, category = category, note = note.trim(), date = date))
+            val dto = ExpenseDto(userId = session.userId, amount = amount, category = category, note = note.trim(), date = date)
+            runCatching { api.addExpense(dto) }
+            refresh()
         }
     }
 
     fun edit(id: Long, amount: Long, category: String, note: String, date: Long) {
         viewModelScope.launch {
-            dao.getById(id)?.let {
-                dao.update(it.copy(amount = amount, category = category, note = note.trim(), date = date))
-            }
+            val dto = ExpenseDto(id = id, userId = session.userId, amount = amount, category = category, note = note.trim(), date = date)
+            runCatching { api.updateExpense(dto) }
+            refresh()
         }
     }
 
     fun delete(id: Long) {
-        viewModelScope.launch { dao.deleteById(id) }
+        viewModelScope.launch {
+            runCatching { api.deleteExpense(IdRequest(id, session.userId)) }
+            refresh()
+        }
     }
 
-    /** Catat penambahan saldo baru (Tambah Saldo), tersimpan sebagai riwayat. */
     fun addBalance(amount: Long) {
         viewModelScope.launch {
-            balanceDao.insert(BalanceEntry(amount = amount, date = System.currentTimeMillis()))
+            val dto = BalanceDto(userId = session.userId, amount = amount, date = System.currentTimeMillis())
+            runCatching { api.addBalance(dto) }
+            refresh()
         }
     }
 
     fun deleteBalance(id: Long) {
-        viewModelScope.launch { balanceDao.deleteById(id) }
+        viewModelScope.launch {
+            runCatching { api.deleteBalance(IdRequest(id, session.userId)) }
+            refresh()
+        }
     }
 
     /** Dipakai saat akun dihapus. */
     fun clearAll() {
         viewModelScope.launch {
-            dao.clear()
-            balanceDao.clear()
+            _expenses.value.forEach { runCatching { api.deleteExpense(IdRequest(it.id, session.userId)) } }
+            _balanceEntries.value.forEach { runCatching { api.deleteBalance(IdRequest(it.id, session.userId)) } }
+            _expenses.value = emptyList()
+            _balanceEntries.value = emptyList()
         }
+    }
+
+    fun clearLocalOnly() {
+        _expenses.value = emptyList()
+        _balanceEntries.value = emptyList()
     }
 }

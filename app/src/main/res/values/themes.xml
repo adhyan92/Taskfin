@@ -3,7 +3,6 @@
     <style name="Theme.TaskFin" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="android:windowAnimationStyle">@style/NoWindowAnimation</item>
         <item name="android:windowBackground">@color/white</item>
-        <item name="android:windowDisablePreview">true</item>
     </style>
     <style name="NoWindowAnimation">
         <item name="android:windowEnterAnimation">@null</item>

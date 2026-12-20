@@ -41,6 +41,7 @@ class SettingsFragment : Fragment() {
 
     private val viewModel: ProfileViewModel by activityViewModels()
     private val taskViewModel: TaskViewModel by activityViewModels()
+
     private val expenseViewModel: ExpenseViewModel by activityViewModels()
 
     private var isDarkMode = false
@@ -55,7 +56,13 @@ class SettingsFragment : Fragment() {
 
     private val imagePicker =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-            if (uri != null) viewModel.updateProfileImage(requireContext(), uri)
+            if (uri != null) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val error = viewModel.updateProfileImage(requireContext(), uri)
+                    if (_binding == null) return@launch
+                    if (error != null) Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
+                }
+            }
         }
 
     override fun onCreateView(
@@ -69,6 +76,7 @@ class SettingsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Pulihkan pilihan dark mode (tetap ada setelah ganti bahasa / app dibuka ulang)
         isDarkMode = ThemePrefs.isDarkMode(requireContext())
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
@@ -87,6 +95,7 @@ class SettingsFragment : Fragment() {
         binding.btnFoto.setOnClickListener { imagePicker.launch("image/*") }
         binding.rowEditProfile.setOnClickListener {
             val nav = findNavController()
+            // kalau Settings dibuka dari Profil, cukup kembali ke Profil
             if (!nav.popBackStack(R.id.profileFragment, false)) {
                 nav.navigate(R.id.action_toProfile)
             }
@@ -144,6 +153,8 @@ class SettingsFragment : Fragment() {
             "Keluar"
         ) {
             viewModel.logout()
+            taskViewModel.clearLocalOnly()
+            expenseViewModel.clearLocalOnly()
             findNavController().navigate(R.id.action_toLoginRoot)
         }
     }
@@ -154,10 +165,12 @@ class SettingsFragment : Fragment() {
             "Semua data akun, profil, dan tugas akan dihapus permanen dan tidak bisa dikembalikan.",
             "Hapus"
         ) {
-            viewModel.deleteAccount()
-            taskViewModel.clearAll()
-            expenseViewModel.clearAll()
-            findNavController().navigate(R.id.action_toOnboarding1Root)
+            viewLifecycleOwner.lifecycleScope.launch {
+                viewModel.deleteAccount()
+                taskViewModel.clearAll()
+                expenseViewModel.clearAll()
+                findNavController().navigate(R.id.action_toOnboarding1Root)
+            }
         }
     }
 
@@ -185,15 +198,18 @@ class SettingsFragment : Fragment() {
             val old = content.edtOld.text.toString()
             val confirm = content.edtOldConfirm.text.toString()
             when {
-                old.isBlank() || confirm.isBlank() ->
-                    toast("Mohon isi sandi lama terlebih dahulu")
-                old == confirm && viewModel.verifyPassword(old) -> {
-                    toast("Sandi lama benar")
-                    content.stepOldPassword.isVisible = false
-                    content.layoutNewPassword.isVisible = true
-                    content.tvDialogSubtitle.text = "Masukkan sandi baru kamu"
+                old.isBlank() || confirm.isBlank() -> toast("Mohon isi sandi lama terlebih dahulu")
+                old != confirm -> toast("Sandi lama salah atau tidak cocok")
+                else -> viewLifecycleOwner.lifecycleScope.launch {
+                    if (viewModel.verifyPassword(old)) {
+                        toast("Sandi lama benar")
+                        content.stepOldPassword.isVisible = false
+                        content.layoutNewPassword.isVisible = true
+                        content.tvDialogSubtitle.text = "Masukkan sandi baru kamu"
+                    } else {
+                        toast("Sandi lama salah atau tidak cocok")
+                    }
                 }
-                else -> toast("Sandi lama salah atau tidak cocok")
             }
         }
 
@@ -203,12 +219,15 @@ class SettingsFragment : Fragment() {
             when {
                 new.isBlank() || confirm.isBlank() -> toast("Sandi baru tidak boleh kosong")
                 new.length < 6 -> toast("Kata sandi minimal 6 karakter")
-                new == confirm -> {
-                    viewModel.updatePassword(new)
-                    toast("Kata sandi berhasil diperbarui!")
-                    dialog.dismiss()
+                new != confirm -> toast("Konfirmasi sandi baru tidak cocok")
+                else -> viewLifecycleOwner.lifecycleScope.launch {
+                    if (viewModel.updatePassword(new)) {
+                        toast("Kata sandi berhasil diperbarui!")
+                        dialog.dismiss()
+                    } else {
+                        toast("Gagal memperbarui kata sandi. Coba lagi.")
+                    }
                 }
-                else -> toast("Konfirmasi sandi baru tidak cocok")
             }
         }
 
@@ -280,7 +299,7 @@ class SettingsFragment : Fragment() {
         }
     }
 
-    // ---------- mode gelap ----------
+    // ---------- mode gelap (hanya untuk layar ini, seperti versi Compose) ----------
 
     private val lightToDark = mapOf(
         0xFF1B1B24.toInt() to 0xFFE0E0E0.toInt(),

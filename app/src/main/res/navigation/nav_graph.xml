@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/splashFragment">
+    app:startDestination="@id/introAppFragment">
 
     <!-- ===== Pindah biasa (tombol back kembali ke layar sebelumnya) ===== -->
     <action android:id="@+id/action_toOnboarding2"
@@ -40,6 +40,9 @@
         app:destination="@id/addEventFragment" app:launchSingleTop="true" />
 
     <!-- ===== Pindah sebagai root (riwayat dihapus, tidak bisa kembali) ===== -->
+    <action android:id="@+id/action_toSplashRoot"
+        app:destination="@id/splashFragment"
+        app:popUpTo="@id/nav_graph" app:popUpToInclusive="true" />
     <action android:id="@+id/action_toOnboarding1Root"
         app:destination="@id/onboarding1Fragment"
         app:popUpTo="@id/nav_graph" app:popUpToInclusive="true" />
@@ -122,4 +125,7 @@
     <fragment android:id="@+id/addIntegrationFragment"
         android:name="com.example.taskfin.ui.AddIntegrationFragment"
         tools:layout="@layout/fragment_add_integration" />
+    <fragment android:id="@+id/introAppFragment"
+        android:name="com.example.taskfin.ui.IntroAppFragment"
+        tools:layout="@layout/fragment_intro_app" />
 </navigation>

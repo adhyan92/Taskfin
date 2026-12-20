@@ -8,11 +8,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.example.taskfin.R
-import com.example.taskfin.data.local.AppDatabase
 import com.example.taskfin.data.local.EventEntity
 import com.example.taskfin.data.local.ThemePrefs
 import com.example.taskfin.databinding.FragmentAddEventBinding
@@ -27,6 +29,8 @@ class AddEventFragment : Fragment() {
 
     private var _binding: FragmentAddEventBinding? = null
     private val binding get() = _binding!!
+
+    private val viewModel: EventViewModel by activityViewModels()
 
     private var editingEventId: Long? = null
     private var selectedCategory = "Akademik"
@@ -63,6 +67,7 @@ class AddEventFragment : Fragment() {
             editingEventId = eventId
             loadExistingEvent(eventId)
         }
+        binding.btnDeleteEvent.isVisible = editingEventId != null
 
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
 
@@ -76,6 +81,7 @@ class AddEventFragment : Fragment() {
         binding.fieldEndTime.setOnClickListener { showTimePicker(isStart = false) }
 
         binding.btnSaveEvent.setOnClickListener { saveEvent() }
+        binding.btnDeleteEvent.setOnClickListener { confirmDeleteEvent() }
     }
 
     override fun onResume() {
@@ -86,25 +92,23 @@ class AddEventFragment : Fragment() {
     }
 
     private fun loadExistingEvent(id: Long) {
-        viewLifecycleOwner.lifecycleScope.launch {
-            val event = AppDatabase.get(requireContext()).eventDao().getById(id) ?: return@launch
-            binding.etTitle.setText(event.title)
-            binding.etLocation.setText(event.location)
-            binding.etNote.setText(event.note)
-            binding.switchReminder.isChecked = event.reminderEnabled
-            selectCategory(event.category)
+        val event = viewModel.getEvent(id) ?: return
+        binding.etTitle.setText(event.title)
+        binding.etLocation.setText(event.location)
+        binding.etNote.setText(event.note)
+        binding.switchReminder.isChecked = event.reminderEnabled
+        selectCategory(event.category)
 
-            dateCalendar.timeInMillis = event.date
-            updateDateText()
+        dateCalendar.timeInMillis = event.date
+        updateDateText()
 
-            val start = event.startTime.split(":")
-            startHour = start.getOrNull(0)?.toIntOrNull() ?: 9
-            startMinute = start.getOrNull(1)?.toIntOrNull() ?: 0
-            val end = event.endTime.split(":")
-            endHour = end.getOrNull(0)?.toIntOrNull() ?: 11
-            endMinute = end.getOrNull(1)?.toIntOrNull() ?: 30
-            updateTimeText()
-        }
+        val start = event.startTime.split(":")
+        startHour = start.getOrNull(0)?.toIntOrNull() ?: 9
+        startMinute = start.getOrNull(1)?.toIntOrNull() ?: 0
+        val end = event.endTime.split(":")
+        endHour = end.getOrNull(0)?.toIntOrNull() ?: 11
+        endMinute = end.getOrNull(1)?.toIntOrNull() ?: 30
+        updateTimeText()
     }
 
     private fun selectCategory(category: String) {
@@ -169,6 +173,20 @@ class AddEventFragment : Fragment() {
         binding.tvEndTime.text = "%02d:%02d".format(endHour, endMinute)
     }
 
+    private fun confirmDeleteEvent() {
+        val id = editingEventId ?: return
+        AlertDialog.Builder(requireContext())
+            .setTitle("Hapus event ini?")
+            .setMessage(binding.etTitle.text.toString())
+            .setNegativeButton("Batal", null)
+            .setPositiveButton("Hapus") { _, _ ->
+                viewModel.delete(id)
+                Toast.makeText(requireContext(), "Event dihapus", Toast.LENGTH_SHORT).show()
+                findNavController().navigateUp()
+            }
+            .show()
+    }
+
     private fun saveEvent() {
         val title = binding.etTitle.text.toString().trim()
         if (title.isEmpty()) {
@@ -188,27 +206,64 @@ class AddEventFragment : Fragment() {
             set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
         }.timeInMillis
 
-        val event = EventEntity(
-            id = editingEventId ?: 0,
-            title = title,
-            category = selectedCategory,
-            date = dayOnly,
-            startTime = "%02d:%02d".format(startHour, startMinute),
-            endTime = "%02d:%02d".format(endHour, endMinute),
-            location = binding.etLocation.text.toString().trim(),
-            reminderEnabled = binding.switchReminder.isChecked,
-            note = binding.etNote.text.toString().trim()
-        )
+        val location = binding.etLocation.text.toString().trim()
+        val note = binding.etNote.text.toString().trim()
+        val reminderEnabled = binding.switchReminder.isChecked
+        val startTime = "%02d:%02d".format(startHour, startMinute)
+        val endTime = "%02d:%02d".format(endHour, endMinute)
 
+        binding.btnSaveEvent.isEnabled = false
         viewLifecycleOwner.lifecycleScope.launch {
-            val dao = AppDatabase.get(requireContext()).eventDao()
-            val savedId = if (editingEventId != null) {
-                dao.update(event)
-                editingEventId!!
+            val savedId: Long?
+            val error: String?
+
+            if (editingEventId != null) {
+                error = viewModel.edit(
+                    id = editingEventId!!,
+                    title = title,
+                    category = selectedCategory,
+                    date = dayOnly,
+                    startTime = startTime,
+                    endTime = endTime,
+                    location = location,
+                    reminderEnabled = reminderEnabled,
+                    note = note
+                )
+                savedId = editingEventId
             } else {
-                dao.insert(event)
+                val result = viewModel.add(
+                    title = title,
+                    category = selectedCategory,
+                    date = dayOnly,
+                    startTime = startTime,
+                    endTime = endTime,
+                    location = location,
+                    reminderEnabled = reminderEnabled,
+                    note = note
+                )
+                savedId = result.first
+                error = result.second
             }
-            val savedEvent = event.copy(id = savedId)
+
+            if (_binding == null) return@launch
+
+            if (error != null) {
+                binding.btnSaveEvent.isEnabled = true
+                Toast.makeText(requireContext(), error, Toast.LENGTH_LONG).show()
+                return@launch
+            }
+
+            val savedEvent = EventEntity(
+                id = savedId ?: 0,
+                title = title,
+                category = selectedCategory,
+                date = dayOnly,
+                startTime = startTime,
+                endTime = endTime,
+                location = location,
+                reminderEnabled = reminderEnabled,
+                note = note
+            )
             ReminderScheduler.schedule(requireContext(), savedEvent)
             Toast.makeText(requireContext(), "Event disimpan", Toast.LENGTH_SHORT).show()
             findNavController().navigateUp()

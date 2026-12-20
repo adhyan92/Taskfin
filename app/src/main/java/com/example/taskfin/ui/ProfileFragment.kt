@@ -38,7 +38,13 @@ class ProfileFragment : Fragment() {
 
     private val imagePicker =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-            if (uri != null) viewModel.updateProfileImage(requireContext(), uri)
+            if (uri != null) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val error = viewModel.updateProfileImage(requireContext(), uri)
+                    if (_binding == null) return@launch
+                    if (error != null) Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
+                }
+            }
         }
 
     override fun onCreateView(
@@ -181,19 +187,25 @@ class ProfileFragment : Fragment() {
             jobPosition = ""
         }
 
-        viewModel.updateProfileData(
-            name = binding.edtNama.text.toString(),
-            univ = univ,
-            bDate = binding.edtTanggalLahir.text.toString(),
-            gen = binding.edtGender.text.toString(),
-            addr = binding.edtAlamat.text.toString(),
-            phone = binding.edtTelepon.text.toString(),
-            sem = sem,
-            jur = jur,
-            company = company,
-            jobPosition = jobPosition
-        )
-        Toast.makeText(requireContext(), "Perubahan Berhasil Disimpan!", Toast.LENGTH_SHORT).show()
+        binding.btnSimpan.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            val error = viewModel.updateProfileData(
+                name = binding.edtNama.text.toString(),
+                univ = univ,
+                bDate = binding.edtTanggalLahir.text.toString(),
+                gen = binding.edtGender.text.toString(),
+                addr = binding.edtAlamat.text.toString(),
+                phone = binding.edtTelepon.text.toString(),
+                sem = sem,
+                jur = jur,
+                company = company,
+                jobPosition = jobPosition
+            )
+            if (_binding == null) return@launch
+            binding.btnSimpan.isEnabled = true
+            val message = error ?: "Perubahan Berhasil Disimpan!"
+            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun goBack() {

@@ -70,10 +70,10 @@ class SplashFragment : Fragment() {
     }
 
     private fun navigateNext() {
-        val prefs = UserPrefs(requireContext())
+        val session = com.example.taskfin.data.local.Session(requireContext())
         val target = when {
-            prefs.hasAccount && prefs.isLoggedIn -> R.id.action_toDashboardRoot
-            prefs.hasAccount -> R.id.action_toLoginRoot
+            session.isLoggedIn -> R.id.action_toDashboardRoot
+            session.userId != -1L -> R.id.action_toLoginRoot
             else -> R.id.action_toOnboarding1Root
         }
         findNavController().navigate(target)

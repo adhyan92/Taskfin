@@ -27,6 +27,9 @@ class LoginFragment : Fragment() {
     private val viewModel: ProfileViewModel by activityViewModels()
     private var isPasswordVisible = false
 
+    private val taskViewModel: TaskViewModel by activityViewModels()
+    private val expenseViewModel: ExpenseViewModel by activityViewModels()
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -76,21 +79,23 @@ class LoginFragment : Fragment() {
         val email = binding.edtEmail.text.toString().trim()
         val password = binding.edtPassword.text.toString()
 
-        when {
-            email.isBlank() || password.isBlank() ->
-                toast("Mohon isi email dan kata sandi")
-            !viewModel.hasAccount() ->
-                showInfoDialog(
-                    "Belum Ada Data Tersimpan",
-                    "Kamu belum memiliki akun yang tersimpan. Silakan daftar terlebih dahulu.",
-                    "Daftar"
-                ) { openRegister() }
-            !viewModel.login(email, password) ->
-                showInfoDialog(
-                    "Data Salah",
-                    "Email atau kata sandi yang dimasukkan salah. Periksa kembali lalu coba lagi."
-                )
-            else -> openDashboard()
+        if (email.isBlank() || password.isBlank()) {
+            toast("Mohon isi email dan kata sandi")
+            return
+        }
+
+        binding.btnMasuk.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            val error = viewModel.login(email, password)
+            if (_binding == null) return@launch
+            binding.btnMasuk.isEnabled = true
+            if (error == null) {
+                taskViewModel.refresh()
+                expenseViewModel.refresh()
+                openDashboard()
+            } else {
+                showInfoDialog("Gagal Masuk", error)
+            }
         }
     }
 
